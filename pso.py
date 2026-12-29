@@ -5,7 +5,8 @@ Multi-Objective Swarm Intelligence Feature Selection for Lightweight
 Phishing Website Detection.
 
 This module implements the supplied team template. Feature evaluation,
-classification metrics and fitness calculations are delegated to core.py.
+classification metrics and objective cost calculations are delegated to core.py.
+The shared objective is MINIMIZED (lower fitness/cost is better).
 """
 
 from __future__ import annotations
@@ -80,8 +81,9 @@ def run_pso(
     attraction (c2) toward gBest. Sigmoid-transformed velocities are sampled
     to obtain the next binary position.
 
-    alpha=1.0 requests accuracy-only optimization. Lower weights request
-    weighted-sum optimization from the evaluator. The optimizer does not
+    alpha=1.0 requests classification-error minimization. Lower weights
+    request weighted-sum error/feature-count minimization from the evaluator.
+    A lower fitness (objective cost) is always better. The optimizer does not
     train or evaluate a separate classifier or change the shared fitness.
 
     The first population is evaluated before max_iter update iterations.
@@ -115,7 +117,7 @@ def run_pso(
     )
 
     pbest_positions = np.zeros_like(positions)
-    pbest_fitness = np.full(population_size, -np.inf, dtype=float)
+    pbest_fitness = np.full(population_size, np.inf, dtype=float)
 
     gbest: Optional[Dict[str, Any]] = None
     convergence_curve: list[float] = []
@@ -151,7 +153,7 @@ def run_pso(
 
         # Keep one record per unique mask for the Pareto Explorer.
         key = tuple(actual_mask)
-        if key not in evaluated or record["fitness"] > evaluated[key]["fitness"]:
+        if key not in evaluated or record["fitness"] < evaluated[key]["fitness"]:
             evaluated[key] = record
         return record
 
@@ -160,11 +162,11 @@ def run_pso(
         # Match the particle to the evaluator's actual repaired solution.
         positions[i] = np.asarray(record["mask"], dtype=np.int8)
         fit = record["fitness"]
-        if fit > pbest_fitness[i]:
+        if fit < pbest_fitness[i]:
             pbest_fitness[i] = fit
             pbest_positions[i] = positions[i].copy()
-        # Strict fitness improvements only; no undeclared tie-break objective.
-        if gbest is None or fit > gbest["fitness"]:
+        # Strict cost decreases only; no undeclared tie-break objective.
+        if gbest is None or fit < gbest["fitness"]:
             gbest = record
 
     # Step 1: evaluate the initial population and establish pBest / gBest.
