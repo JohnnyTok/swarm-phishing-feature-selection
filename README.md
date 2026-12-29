@@ -13,7 +13,7 @@ All four group algorithms share the exact same stratified 80/20 split (`random_s
 | Algorithm | Module File | Entry Function | Saved Benchmark Summary | Status |
 | :--- | :--- | :--- | :--- | :--- |
 | **ABC** — Artificial Bee Colony | `abc.py` | `run_abc(...)` | `results/abc_summary.json` | Completed |
-| **PSO** — Particle Swarm Optimization | `pso.py` | `run_pso(...)` | `results/pso_summary.json` | Ready for teammate |
+| **PSO** — Particle Swarm Optimization | `pso.py` | `run_pso(...)` | `results/pso_summary.json` | Completed |
 | **ACO** — Ant Colony Optimization | `aco.py` | `run_aco(...)` | `results/aco_summary.json` | Ready for teammate |
 | **FA** — Firefly Algorithm | `fa.py` | `run_fa(...)` | `results/fa_summary.json` | Ready for teammate |
 
